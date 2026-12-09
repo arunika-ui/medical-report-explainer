@@ -84,6 +84,8 @@ const FOLLOW_UP: Record<string, { low?: string; high?: string }> = {
   vitd: { low: "a repeat test after 2–3 months of treatment" },
   b12: { low: "a repeat test after treatment" },
   ferritin: { low: "checking for a cause of iron loss" },
+  tsat: { low: "ferritin and checking for a cause of iron loss" },
+  iron: { low: "ferritin and transferrin saturation" },
 };
 
 const list = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);

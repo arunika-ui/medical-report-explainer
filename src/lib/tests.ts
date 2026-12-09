@@ -120,7 +120,7 @@ export const TESTS: TestInfo[] = [
   },
   {
     id: "neut", name: "Neutrophils", panel: "Blood count", unit: "%",
-    aliases: [/\bneutrophil(s)?\b(?!\s*abs)/i, /\bpolymorphs\b/i],
+    aliases: [/(?<!absolute\s{1,3})\bneutrophil(s)?\b(?!\s*abs)/i, /\bpolymorphs\b/i],
     range: r(40, 80),
     what: "The most common white blood cell; it fights bacterial infections.",
     low: "Can happen after viral infections or with some medicines.",
@@ -129,7 +129,7 @@ export const TESTS: TestInfo[] = [
   },
   {
     id: "lymph", name: "Lymphocytes", panel: "Blood count", unit: "%",
-    aliases: [/\blymphocyte(s)?\b(?!\s*abs)/i],
+    aliases: [/(?<!absolute\s{1,3})\blymphocyte(s)?\b(?!\s*abs)/i],
     range: r(20, 40),
     what: "White blood cells that fight viruses and make antibodies.",
     low: "Can happen with stress, steroids or some infections.",
@@ -138,7 +138,7 @@ export const TESTS: TestInfo[] = [
   },
   {
     id: "mono", name: "Monocytes", panel: "Blood count", unit: "%",
-    aliases: [/\bmonocyte(s)?\b(?!\s*abs)/i],
+    aliases: [/(?<!absolute\s{1,3})\bmonocyte(s)?\b(?!\s*abs)/i],
     range: r(2, 10),
     what: "White blood cells that clean up germs and damaged cells.",
     high: "Can be seen while recovering from an infection or with long-term inflammation.",
@@ -146,7 +146,7 @@ export const TESTS: TestInfo[] = [
   },
   {
     id: "eos", name: "Eosinophils", panel: "Blood count", unit: "%",
-    aliases: [/\beosinophil(s)?\b(?!\s*abs)/i],
+    aliases: [/(?<!absolute\s{1,3})\beosinophil(s)?\b(?!\s*abs)/i],
     range: r(1, 6),
     what: "White blood cells involved in allergies and fighting parasites.",
     high: "Common with allergies, asthma, eczema or worm infections.",
@@ -154,7 +154,7 @@ export const TESTS: TestInfo[] = [
   },
   {
     id: "baso", name: "Basophils", panel: "Blood count", unit: "%",
-    aliases: [/\bbasophil(s)?\b(?!\s*abs)/i],
+    aliases: [/(?<!absolute\s{1,3})\bbasophil(s)?\b(?!\s*abs)/i],
     range: r(0, 2),
     what: "A rare white blood cell involved in allergic reactions.",
     high: "Can be seen with allergies; rarely, a bone-marrow condition.",
@@ -228,7 +228,7 @@ export const TESTS: TestInfo[] = [
   // ---------------- Lipids
   {
     id: "tc", name: "Total cholesterol", panel: "Cholesterol (lipids)", unit: "mg/dL",
-    aliases: [/\b(total\s+|serum\s+)?cholesterol\b(?!\s*[/:]\s*hdl)(?!.*\bratio\b)/i],
+    aliases: [/^(?!.*\b(?:v?ldl|hdl)\b)(?!.*\bratio\b).*?\b((total\s+|serum\s+)?cholesterol)\b/i],
     range: r(0, 199), borderHigh: 239,
     what: "All the cholesterol in your blood, good and bad together.",
     high: "200–239 mg/dL is borderline high; 240 or more is high and raises the long-term risk of heart disease.",
@@ -246,7 +246,7 @@ export const TESTS: TestInfo[] = [
   },
   {
     id: "hdl", name: "HDL cholesterol (good)", panel: "Cholesterol (lipids)", unit: "mg/dL",
-    aliases: [/\bh\.?d\.?l\.?\b(?!\s*ratio)(?!.*\bratio\b)/i, /\bhigh\s+density\s+lipoprotein\b/i],
+    aliases: [/(?<!non[\s-]?)\bh\.?d\.?l\.?\b(?!\s*ratio)(?!.*\bratio\b)/i, /\bhigh\s+density\s+lipoprotein\b/i],
     range: { female: r(50), male: r(40) },
     what: "The 'good' cholesterol that helps clear extra cholesterol. Higher is better.",
     low: "Low HDL raises heart risk. It is common with little exercise, smoking and excess weight.",
@@ -269,6 +269,15 @@ export const TESTS: TestInfo[] = [
     what: "A carrier of triglycerides in the blood; it moves up and down with triglycerides.",
     high: "Usually high when triglycerides are high.",
     doctor: "General physician",
+  },
+  {
+    id: "nonhdl", name: "Non-HDL cholesterol", panel: "Cholesterol (lipids)", unit: "mg/dL",
+    aliases: [/\bnon[\s-]*hdl(\s+cholesterol)?\b/i],
+    range: r(0, 129), borderHigh: 159,
+    what: "All the cholesterol except the good HDL kind. It adds up the cholesterol types that can block blood vessels.",
+    high: "130–159 mg/dL is borderline high; higher values raise long-term heart risk.",
+    doctor: "General physician",
+    tips: { high: "Less fried food and sugar, more fibre and regular exercise help." },
   },
 
   // ---------------- Kidney
@@ -345,6 +354,15 @@ export const TESTS: TestInfo[] = [
     low: "Can be due to low vitamin D, low albumin, or a parathyroid problem.",
     high: "Can be due to a parathyroid problem, too many supplements, or other conditions that need checking.",
     doctor: "General physician (an endocrinologist if it stays abnormal)",
+  },
+  {
+    id: "phos", name: "Phosphorus", panel: "Salts (electrolytes)", unit: "mg/dL",
+    aliases: [/\b(serum\s+|inorganic\s+)?phosph(or)?(us|ate)\b(?!\s*ase)/i],
+    range: r(2.5, 4.5),
+    what: "A mineral that works with calcium to build bones and teeth.",
+    low: "Can be linked to low vitamin D, poor nutrition or some medicines.",
+    high: "Can be linked to kidney problems or too much vitamin D.",
+    doctor: "General physician",
   },
 
   // ---------------- Liver
@@ -483,6 +501,24 @@ export const TESTS: TestInfo[] = [
     what: "The amount of iron in your blood right now.",
     low: "Often means low iron stores, a common cause of anaemia.",
     high: "Can be due to iron tablets or, rarely, iron overload.",
+    doctor: "General physician",
+  },
+  {
+    id: "tsat", name: "Transferrin saturation", panel: "Vitamins and iron", unit: "%",
+    aliases: [/\btransferrin\s+saturation\b/i, /\bt\.?s\.?a\.?t\.?\b/i, /\biron\s+saturation\b/i],
+    range: r(16, 45),
+    what: "How much of the iron-carrying protein in your blood is actually carrying iron.",
+    low: "A low value is a strong sign of low iron (iron deficiency).",
+    high: "Can be due to iron tablets, liver problems or iron overload.",
+    doctor: "General physician",
+  },
+  {
+    id: "tibc", name: "TIBC (total iron binding capacity)", panel: "Vitamins and iron", unit: "µg/dL",
+    aliases: [/\bt\.?i\.?b\.?c\.?\b/i, /\btotal\s+iron\s+binding\s+capacity\b/i],
+    range: r(250, 450),
+    what: "How much iron your blood could carry. It goes up when the body is short of iron.",
+    low: "Can be seen with long-term illness, inflammation or poor nutrition.",
+    high: "Often goes with low iron stores.",
     doctor: "General physician",
   },
   {

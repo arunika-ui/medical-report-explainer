@@ -23,7 +23,7 @@ The report is read **inside your browser**. The file is never uploaded to a serv
 | --- | --- |
 | Upload | PDF from the lab, a photo of a printed report (JPG/PNG), or pasted text |
 | Reading | PDF text layer with pdf.js (lines rebuilt from text positions); photos and scanned PDFs with OCR (tesseract.js) |
-| Tests covered | 49 common tests: full blood count, sugar (fasting, PP, random, HbA1c), lipid profile, kidney, liver, thyroid, vitamin D, B12, iron, ferritin, electrolytes, ESR, CRP |
+| Tests covered | 53 common tests: full blood count, sugar (fasting, PP, random, HbA1c), lipid profile, kidney, liver, thyroid, vitamin D, B12, iron studies, electrolytes, ESR, CRP |
 | Ranges | Uses the range printed on **your** report; falls back to standard adult ranges (by sex) only if none is printed |
 | Evidence | Every result shows the range used, where it came from, and the exact line it was read from |
 | Correction | If a photo is misread, you can fix the text and explain again |
@@ -53,7 +53,7 @@ based on, so the user (and their doctor) can check every point.
 src/
   App.tsx            Page layout: upload, summary, doctor guidance, questions, results by panel
   RangeBar.tsx       Bar showing the value against the normal range
-  lib/tests.ts       Knowledge base: 49 tests with names, ranges, explanations and doctor type
+  lib/tests.ts       Knowledge base: 53 tests with names, ranges, explanations and doctor type
   lib/parser.ts      Finds tests, values, units and printed ranges in the report text
   lib/advice.ts      Doctor guidance, urgency and questions to ask
   lib/extract.ts     PDF / image / text → plain text, all in the browser
@@ -66,7 +66,7 @@ api/summary.js       Optional AI summary (needs OPENAI_API_KEY)
 
 1. **Read the file.** PDFs are read with pdf.js; text pieces on the same printed line are joined back into a line.
    Photos and scanned PDFs go through OCR.
-2. **Find the tests.** Each line is matched against the names and short forms of 49 tests (for example
+2. **Find the tests.** Each line is matched against the names and short forms of 53 tests (for example
    "SGPT", "S.G.P.T." and "ALT" are the same test). The earliest, longest match wins, so "HbA1c" is never read as
    "Hemoglobin" and "VLDL" is never read as "LDL".
 3. **Read the value and range.** The first number after the test name is the value (Indian digit grouping like
@@ -102,7 +102,7 @@ npm run build      # production build in dist/
 
 - Explanations are general and written for adults; they are not tailored to children, pregnancy or existing conditions.
 - Unusual report layouts or blurry photos can be misread. The app shows the text it read so it can be corrected.
-- Tests outside the 49 covered are listed as "not matched" and not explained.
+- Tests outside the 53 covered are listed as "not matched" and not explained.
 
 ## Reference
 

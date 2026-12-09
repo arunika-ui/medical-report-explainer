@@ -82,7 +82,8 @@ export function parseReport(text: string, sex: Sex): ParseOutput {
     // the value is the first number after the test name that is not part of a range or a method name like "A1c"
     const valueMatch = new RegExp(String.raw`(?:^|[\s:=|(])(${NUM})(?![\d.]*\s*(?:-|–|to)\s*\d)(?![\d.]*\s*-?\s*(?:oh|hydroxy)\b)`, "i").exec(afterName);
     if (!hit) {
-      if (valueMatch && /^[a-z][a-z ()./%-]{2,40}\s*[:\s]\s*\d/i.test(line) && !/page|date|age|id\b|no\.|time|ref/i.test(line)) {
+      if (valueMatch && /^[a-z][a-z0-9 ()./%^&,-]{2,50}?\s*[:\s]\s*\d/i.test(line) && line.split(" ").length < 14 &&
+        !/page|date|age|id\b|no\.|time|ref|ratio|barcode|sample|interval|criteria/i.test(line)) {
         unknownLines.push(line);
       }
       continue;
@@ -93,7 +94,8 @@ export function parseReport(text: string, sex: Sex): ParseOutput {
 
     const raw = toNum(valueMatch[1]);
     const rest = afterName.slice(valueMatch.index + valueMatch[0].length);
-    const unitMatch = /^\s*(?:[HL]\b\s*)?([a-zA-Zµμ%/^0-9.*]+(?:\s*\/\s*[a-zA-Zµμ]+)?)/.exec(rest);
+    // a unit starts with a letter, %, / or a power of ten (10^3/uL); a bare number is the start of the range
+    const unitMatch = /^\s*(?:[HL]\b\s*)?((?:10\^\d+\s*\/?\s*[a-zA-Zµμ]*|[a-zA-Zµμ%/][a-zA-Zµμ%/^0-9.*]*)(?:\s*\/\s*[a-zA-Zµμ]+)?)/.exec(rest);
     const printed = readRange(rest);
 
     let value = raw;

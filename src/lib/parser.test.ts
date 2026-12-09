@@ -88,6 +88,47 @@ describe("reports without printed ranges", () => {
   });
 });
 
+describe("layouts from real lab reports (made-up values)", () => {
+  const report = [
+    "Test Name  Results  Units  Bio. Ref. Interval  Test Method",
+    "Cholesterol - Total^  150.00  mg/dL  Desirable <200  CHOD - PAP",
+    "Cholesterol - HDL^  45.00  mg/dL  40-60  Homogeneous Direct",
+    "Non HDL Cholesterol  105.00  mg/dL  Low Risk <100  Calculated",
+    "Cholesterol - LDL CALCULATED^  80.00  mg/dL  Optimum <100  CALCULATED",
+    "Cholesterol/HDL Ratio^  3.33  mg/dL  Less than 4.0 mg/dL  Calculated",
+    "LDL Cholesterol (mg/dL)  100 Optimal",
+    "Monocytes^  3.00  2-10  Semiconductor Laser",
+    "Absolute Monocytes^  0.18  10^3/uL  0.20-1.00  Calculated",
+    "Platelet count^  275  10^3/uL  150-410  DC Detection",
+    "Transferrin Saturation^  9.50  %  16.0-45.0  Calculated",
+    "Total Iron Binding Capacity-TIBC^  400.00  mg/dL  228.0-428.0  Calculated",
+    "Phosphorus^  4.00  mg/dL  2.5-4.5  Molybdate UV",
+  ].join("\n");
+  const r = byId(report);
+
+  it("does not mix up total, HDL, non-HDL and LDL cholesterol", () => {
+    expect(r.tc.value).toBe(150);
+    expect(r.hdl.value).toBe(45);
+    expect(r.nonhdl.value).toBe(105);
+    expect(r.ldl.value).toBe(80);
+    expect(r.nonhdl.status).toBe("high");
+  });
+
+  it("does not read a range as the unit, or absolute counts as percentages", () => {
+    expect(r.mono.value).toBe(3);
+    expect(r.mono.unitText).toBe("%");
+    expect(r.mono.status).toBe("normal");
+    expect(r.plt.unitText).toBe("10^3/uL");
+    expect(r.plt.status).toBe("normal");
+  });
+
+  it("reads iron studies and phosphorus", () => {
+    expect(r.tsat.status).toBe("low");
+    expect(r.tibc.status).toBe("normal");
+    expect(r.phos.status).toBe("normal");
+  });
+});
+
 describe("helpers", () => {
   it("reads different range styles", () => {
     expect(readRange(" mg/dL 70-99")).toEqual({ low: 70, high: 99 });
