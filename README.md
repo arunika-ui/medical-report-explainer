@@ -2,6 +2,8 @@
 
 **Upload a blood test report and understand every value in plain language.**
 
+**Live website: https://medical-report-explainer-self.vercel.app**
+
 Most people get their lab report as a page of numbers, short forms (SGPT, MCV, TSH) and red "H" and "L" marks,
 and have to wait days to ask a doctor what it means. Report Explainer reads the report, finds each test, compares
 your value with the lab's own normal range, and explains:
