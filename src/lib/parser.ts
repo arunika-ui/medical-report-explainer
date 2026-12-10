@@ -82,7 +82,8 @@ export function parseReport(text: string, sex: Sex): ParseOutput {
     // the value is the first number after the test name that is not part of a range or a method name like "A1c"
     const valueMatch = new RegExp(String.raw`(?:^|[\s:=|(])(${NUM})(?![\d.]*\s*(?:-|–|to)\s*\d)(?![\d.]*\s*-?\s*(?:oh|hydroxy)\b)`, "i").exec(afterName);
     if (!hit) {
-      if (valueMatch && /^[a-z][a-z0-9 ()./%^&,-]{2,50}?\s*[:\s]\s*\d/i.test(line) && line.split(" ").length < 14 &&
+      // a test-like line: a name, a number and then a unit (%, mg/dL, 10^3/uL, U/L, fL ...)
+      if (valueMatch && /^[a-z][a-z0-9 ()./%^&,-]{2,50}?\s*[:\s]\s*\d[\d.,]*\s+(%|10\^|[a-zµμ]+\/[a-zµμ]+|[mµμnpk]?(g|iu|mol|eq|l)\b|fl\b)/i.test(line) && line.split(" ").length < 14 && !/\.\s*$/.test(line) &&
         !/page|date|age|id\b|no\.|time|ref|ratio|barcode|sample|interval|criteria/i.test(line)) {
         unknownLines.push(line);
       }

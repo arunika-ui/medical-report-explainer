@@ -122,6 +122,11 @@ describe("layouts from real lab reports (made-up values)", () => {
     expect(r.plt.status).toBe("normal");
   });
 
+  it("lists real but unknown tests, and skips notes and interpretation lines", () => {
+    const out = parseReport("PDW^ 14.4 % 9.0-15.0 Electric Impedence\nAt risk (Prediabetes) 5.7 - 6.4\nInsufficiency 20-<30\nRounding of the values to 75 to 807 pg/ml.", "female");
+    expect(out.unknownLines).toEqual(["PDW^ 14.4 % 9.0-15.0 Electric Impedence"]);
+  });
+
   it("reads iron studies and phosphorus", () => {
     expect(r.tsat.status).toBe("low");
     expect(r.tibc.status).toBe("normal");

@@ -10,6 +10,7 @@ export type Panel =
   | "Kidney"
   | "Liver"
   | "Thyroid"
+  | "Hormones"
   | "Vitamins and iron"
   | "Salts (electrolytes)"
   | "Inflammation";
@@ -473,6 +474,17 @@ export const TESTS: TestInfo[] = [
     doctor: "General physician or endocrinologist",
   },
 
+  // ---------------- Hormones
+  {
+    id: "prl", name: "Prolactin", panel: "Hormones", unit: "ng/mL",
+    aliases: [/\bprolactin\b/i, /^\s*prl\b/i],
+    range: { female: r(4.8, 23.3), male: r(4, 15.2) },
+    what: "A hormone made by the pituitary gland in the brain. It is mainly known for milk production, but it also affects periods and fertility.",
+    high: "Can rise with stress, poor sleep, exercise or a meal before the test, some medicines (for example some antidepressants and anti-nausea drugs), an underactive thyroid, pregnancy, or less often a small, usually harmless growth in the pituitary gland. It can cause irregular periods or milky discharge.",
+    low: "Low prolactin is uncommon and usually not a concern on its own.",
+    doctor: "Endocrinologist (or a gynaecologist if your periods are affected)",
+  },
+
   // ---------------- Vitamins and iron
   {
     id: "vitd", name: "Vitamin D", panel: "Vitamins and iron", unit: "ng/mL",
@@ -534,7 +546,7 @@ export const TESTS: TestInfo[] = [
 
 export const PANEL_ORDER: Panel[] = [
   "Blood count", "Blood sugar", "Cholesterol (lipids)", "Kidney", "Liver",
-  "Thyroid", "Vitamins and iron", "Salts (electrolytes)", "Inflammation",
+  "Thyroid", "Hormones", "Vitamins and iron", "Salts (electrolytes)", "Inflammation",
 ];
 
 export function defaultRange(t: TestInfo, sex: Sex): Range {
