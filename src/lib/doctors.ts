@@ -51,6 +51,32 @@ function km(lat1: number, lon1: number, lat2: number, lon2: number) {
   return 2 * R * Math.asin(Math.sqrt(a));
 }
 
+// Public Overpass servers. Any one of them can be down, overloaded or blocking a user, so try them in turn.
+const OVERPASS = [
+  "https://overpass-api.de/api/interpreter",
+  "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+  "https://overpass.kumi.systems/api/interpreter",
+  "https://overpass.private.coffee/api/interpreter",
+];
+
+async function overpass(query: string): Promise<{ elements: unknown[] }> {
+  for (const url of OVERPASS) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 25000);
+    try {
+      const res = await fetch(url, { method: "POST", body: "data=" + encodeURIComponent(query), headers: { "Content-Type": "application/x-www-form-urlencoded" }, signal: ctrl.signal });
+      if (!res.ok) continue;
+      const data = await res.json().catch(() => null);
+      if (data && Array.isArray(data.elements)) return data;
+    } catch {
+      // try the next server
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  throw new Error("The map service is busy right now. Please try again in a minute, or use the Google Maps links below.");
+}
+
 export async function nearbyDoctors(lat: number, lon: number, wanted: string[], radiusM = 6000): Promise<Place[]> {
   const q = `[out:json][timeout:25];
 (
@@ -58,9 +84,7 @@ export async function nearbyDoctors(lat: number, lon: number, wanted: string[], 
   nwr(around:${radiusM},${lat},${lon})["healthcare"~"^(doctor|clinic|hospital|nutrition_counselling)$"];
 );
 out center tags 150;`;
-  const res = await fetch("https://overpass-api.de/api/interpreter", { method: "POST", body: "data=" + encodeURIComponent(q), headers: { "Content-Type": "application/x-www-form-urlencoded" } });
-  if (!res.ok) throw new Error("The map service is busy. Please try again in a minute.");
-  const data = await res.json();
+  const data = await overpass(q);
   const want = new Set(wanted.flatMap((w) => SPECIALITY[w] ?? []));
   const seen = new Set<string>();
   const places: Place[] = [];
