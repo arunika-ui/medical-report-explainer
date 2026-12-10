@@ -33,7 +33,7 @@ The report is read **inside your browser**. The file is never uploaded to a serv
 | Questions | Only the questions that matter for the findings (diet, dairy, tea with meals, vitamin C, sunlight, sweets, fried food, exercise, periods, pregnancy, supplements, symptoms) |
 | Food data | 65 everyday foods with nutrients per serving from **USDA FoodData Central** (public domain), filtered by diet |
 | Daily needs | NIH Office of Dietary Supplements values, with iron × 1.8 for vegetarians |
-| Doctors near you | OpenStreetMap (Nominatim + Overpass); matching specialists first, plus Google Maps search links |
+| Doctors near you | OpenStreetMap (Nominatim search around the person); matching specialists first, plus Google Maps search links |
 | AI meal plan (optional) | A one-day Indian meal plan written by an LLM from the findings and answers (needs `OPENAI_API_KEY`) |
 | Evidence | Every flag and finding shows the results it came from |
 | Print | Clean printable copy (Print / save as PDF) |
@@ -68,7 +68,7 @@ based on, so the user (and their doctor) can check every point.
 - React 18 + TypeScript, built with Vite
 - pdf.js (`pdfjs-dist`) for PDFs, tesseract.js for photos
 - Vitest for tests
-- OpenStreetMap (Nominatim, Overpass) for doctors near you
+- OpenStreetMap (Nominatim) for doctors near you
 - Optional Vercel serverless function (`api/plan.js`) for the AI meal plan
 
 ## Project structure

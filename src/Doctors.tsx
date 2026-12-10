@@ -14,7 +14,7 @@ export function Doctors({ wanted }: { wanted: string[] }) {
       const loc = await get();
       const found = await nearbyDoctors(loc.lat, loc.lon, searches);
       setList(found);
-      setMsg(found.length ? `${found.length} places within 6 km${loc.label ? ` of ${loc.label.split(",").slice(0, 2).join(",")}` : ""}. Matching specialists are shown first.` : "No clinics are listed on the map near you. Try the search links below.");
+      setMsg(found.length ? `${found.length} places within about 5 km${loc.label ? ` of ${loc.label.split(",").slice(0, 2).join(",")}` : ""}. Matching specialists are shown first.` : "No clinics are listed on the map near you. Try the search links below.");
       setState("done");
     } catch (e) {
       setMsg(e instanceof Error ? e.message : "Something went wrong. Try again.");
